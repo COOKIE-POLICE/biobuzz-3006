@@ -22,14 +22,12 @@ public class FollowerSubsystem extends SubsystemBase {
 
     public final Follower follower;
     private final GamepadEx gamepad;
-    private final Pose hivePose;
     private Quadrant startingQuadrant;
     private Side side;
 
-    public FollowerSubsystem(HardwareMap hardwareMap, GamepadEx gamepad, Pose hivePose) {
+    public FollowerSubsystem(HardwareMap hardwareMap, GamepadEx gamepad) {
         this.follower = Constants.create(hardwareMap);
         this.gamepad = gamepad;
-        this.hivePose = hivePose;
     }
 
     public Side getSide() {
@@ -67,17 +65,5 @@ public class FollowerSubsystem extends SubsystemBase {
         );
         ManualDrive.driveOrHold(follower, powers);
         follower.update();
-    }
-
-
-    public double angleTo(double x, double y) {
-        return Math.atan2(
-                y - follower.pose().y(),
-                x - follower.pose().x()
-        );
-    }
-
-    public double angleToHive() {
-        return angleTo(hivePose.x(), hivePose.y());
     }
 }

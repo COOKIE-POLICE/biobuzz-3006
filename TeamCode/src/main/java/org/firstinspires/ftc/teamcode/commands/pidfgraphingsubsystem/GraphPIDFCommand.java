@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.commands.pidfgraphingsubsystem;
 
 import com.seattlesolvers.solverslib.command.CommandBase;
 
-import org.firstinspires.ftc.teamcode.PIDFGraphingSubsystem;
+import org.firstinspires.ftc.teamcode.subsystem.PIDFGraphingSubsystem;
 
 public class GraphPIDFCommand extends CommandBase {
     private final PIDFGraphingSubsystem pidfGraphingSubsystem;

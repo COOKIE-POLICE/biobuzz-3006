@@ -4,11 +4,11 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
-import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.teamcode.commands.GoToOptimalLaunchPoseCommand;
+import org.firstinspires.ftc.teamcode.commands.RotateLazySusanTowardsOptimalHivePose;
 import org.firstinspires.ftc.teamcode.commands.UpdateHiveDetectionSubsystemPipeline;
 import org.firstinspires.ftc.teamcode.commands.blockersubsystem.AdmitCommand;
 import org.firstinspires.ftc.teamcode.commands.blockersubsystem.PreventCommand;
@@ -26,6 +26,7 @@ import org.firstinspires.ftc.teamcode.subsystem.IndicatorSubsystem;
 import org.firstinspires.ftc.teamcode.subsystem.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystem.LauncherSubsystem;
 import org.firstinspires.ftc.teamcode.subsystem.LazySusanSubsystem;
+import org.firstinspires.ftc.teamcode.subsystem.PIDFGraphingSubsystem;
 
 
 // Limelight detects color and sends it into an array. Index 0 means its closest to being launched.
@@ -139,7 +140,7 @@ public class BaseTeleOp extends CommandOpMode {
                 .negate()
                 .whileActiveContinuous(new InstantCommand(() -> indicatorSubsystem.turnRed(), indicatorSubsystem));
 
-        lazySusanSubsystem.setDefaultCommand(new RunCommand(() -> lazySusanSubsystem.update(), lazySusanSubsystem));
+        lazySusanSubsystem.setDefaultCommand(new RotateLazySusanTowardsOptimalHivePose(lazySusanSubsystem, followerSubsystem, hiveDetectionSubsystem));
         followerSubsystem.setDefaultCommand(new RobotCentricCommand(followerSubsystem));
         pidfGraphingSubsystem.setDefaultCommand(new GraphPIDFCommand(pidfGraphingSubsystem));
         hiveDetectionSubsystem.setDefaultCommand(new UpdateHiveDetectionSubsystemPipeline(hiveDetectionSubsystem, followerSubsystem));
@@ -147,7 +148,7 @@ public class BaseTeleOp extends CommandOpMode {
 
     @Override
     public void initialize() {
-        followerSubsystem = new FollowerSubsystem(hardwareMap, gamepad, Preferences.Poses.redHiveSouth);
+        followerSubsystem = new FollowerSubsystem(hardwareMap, gamepad);
         launcherSubsystem = new LauncherSubsystem(hardwareMap);
         intakeSubsystem = new IntakeSubsystem(hardwareMap);
         blockerSubsystem = new BlockerSubsystem(hardwareMap);

@@ -19,10 +19,15 @@ public class HiveDetectionSubsystem extends SubsystemBase {
     public int currentPipeline;
     public Limelight3A limelight;
     private Pose optimalLaunchPose;
+    private Pose optimalHivePose;
 
     public HiveDetectionSubsystem(HardwareMap hardwareMap, Quadrant quadrant) {
         this.startingQuadrant = quadrant;
         limelight = hardwareMap.get(Limelight3A.class, Preferences.DeviceNames.LIMELIGHT);
+    }
+
+    public Pose getOptimalHivePose() {
+        return optimalHivePose;
     }
 
     public Pose getOptimalLaunchPose() {
@@ -68,6 +73,7 @@ public class HiveDetectionSubsystem extends SubsystemBase {
             case BlueAudience:
                 return Preferences.AprilTagIdentifiers.blueAudience;
         }
+        return new int[]{0, 0, 0, 0};
     }
 
     public int[] getScoringTagIdentifiers() {
@@ -101,12 +107,16 @@ public class HiveDetectionSubsystem extends SubsystemBase {
                             switch (startingQuadrant) {
                                 case BlueScoring:
                                     optimalLaunchPose = Preferences.LaunchPoses.blueScoring;
+                                    optimalHivePose = Preferences.HivePoses.blueScoring;
                                 case BlueAudience:
                                     optimalLaunchPose = Preferences.LaunchPoses.blueScoring;
+                                    optimalHivePose = Preferences.HivePoses.blueScoring;
                                 case RedScoring:
                                     optimalLaunchPose = Preferences.LaunchPoses.redScoring;
+                                    optimalHivePose = Preferences.HivePoses.redScoring;
                                 case RedAudience:
                                     optimalLaunchPose = Preferences.LaunchPoses.redScoring;
+                                    optimalHivePose = Preferences.HivePoses.redScoring;
                             }
                         }
                     } else if (currentPipeline == getAudiencePipeline()) {
@@ -114,12 +124,16 @@ public class HiveDetectionSubsystem extends SubsystemBase {
                             switch (startingQuadrant) {
                                 case RedScoring:
                                     optimalLaunchPose = Preferences.LaunchPoses.redAudience;
+                                    optimalHivePose = Preferences.HivePoses.redAudience;
                                 case RedAudience:
                                     optimalLaunchPose = Preferences.LaunchPoses.redAudience;
+                                    optimalHivePose = Preferences.HivePoses.redAudience;
                                 case BlueAudience:
                                     optimalLaunchPose = Preferences.LaunchPoses.blueAudience;
+                                    optimalHivePose = Preferences.HivePoses.blueAudience;
                                 case BlueScoring:
                                     optimalLaunchPose = Preferences.LaunchPoses.blueAudience;
+                                    optimalHivePose = Preferences.HivePoses.blueAudience;
                             }
                         }
                     }
