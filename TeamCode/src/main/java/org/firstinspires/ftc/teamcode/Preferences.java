@@ -32,15 +32,15 @@ public class Preferences {
     }
 
     public static class StartingPoses {
-        public static Pose redAudience = new Pose(56.0, 8.0, Math.toRadians(270));
+        public static Pose redAudience = new Pose(52.8, 8.4, Math.toRadians(90));
 
 
         // Replace these with correct poses
-        public static Pose redScoring = new Pose(56.0, 8.0, Math.toRadians(270));
+        public static Pose redScoring = new Pose(64.7, 133.4, Math.toRadians(270));
 
-        public static Pose blueAudience = new Pose(56.0, 8.0, Math.toRadians(270));
+        public static Pose blueAudience = new Pose(76.8, 8.4, Math.toRadians(90));
 
-        public static Pose blueScoring = new Pose(56.0, 8.0, Math.toRadians(270));
+        public static Pose blueScoring = new Pose(88.6, 133.4, Math.toRadians(270));
     }
 
     public static class Areas {

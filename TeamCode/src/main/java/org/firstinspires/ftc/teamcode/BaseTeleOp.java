@@ -54,6 +54,7 @@ import org.firstinspires.ftc.teamcode.subsystem.PIDFGraphingSubsystem;
 @TeleOp(name = "Base TeleOp")
 public class BaseTeleOp extends CommandOpMode {
     private final Quadrant startingQuadrant;
+    private final Pose startingPose;
     protected Pose audience;
     protected Pose scoring;
     protected HiveDetectionSubsystem hiveDetectionSubsystem;
@@ -66,8 +67,9 @@ public class BaseTeleOp extends CommandOpMode {
     private IndicatorSubsystem indicatorSubsystem;
     private LazySusanSubsystem lazySusanSubsystem;
 
-    public BaseTeleOp(Quadrant quadrant) {
+    public BaseTeleOp(Quadrant quadrant, Pose startingPose) {
         this.startingQuadrant = quadrant;
+        this.startingPose = startingPose;
     }
 
     private Pose getAudienceSideHivePose() {
