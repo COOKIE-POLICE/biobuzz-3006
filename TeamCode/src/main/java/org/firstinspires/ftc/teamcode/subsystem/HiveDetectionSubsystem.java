@@ -108,15 +108,19 @@ public class HiveDetectionSubsystem extends SubsystemBase {
                                 case BlueScoring:
                                     optimalLaunchPose = Preferences.LaunchPoses.blueScoring;
                                     optimalHivePose = Preferences.HivePoses.blueScoring;
+                                    break;
                                 case BlueAudience:
                                     optimalLaunchPose = Preferences.LaunchPoses.blueScoring;
                                     optimalHivePose = Preferences.HivePoses.blueScoring;
+                                    break;
                                 case RedScoring:
                                     optimalLaunchPose = Preferences.LaunchPoses.redScoring;
                                     optimalHivePose = Preferences.HivePoses.redScoring;
+                                    break;
                                 case RedAudience:
                                     optimalLaunchPose = Preferences.LaunchPoses.redScoring;
                                     optimalHivePose = Preferences.HivePoses.redScoring;
+                                    break;
                             }
                         }
                     } else if (currentPipeline == getAudiencePipeline()) {
@@ -125,15 +129,19 @@ public class HiveDetectionSubsystem extends SubsystemBase {
                                 case RedScoring:
                                     optimalLaunchPose = Preferences.LaunchPoses.redAudience;
                                     optimalHivePose = Preferences.HivePoses.redAudience;
+                                    break;
                                 case RedAudience:
                                     optimalLaunchPose = Preferences.LaunchPoses.redAudience;
                                     optimalHivePose = Preferences.HivePoses.redAudience;
+                                    break;
                                 case BlueAudience:
                                     optimalLaunchPose = Preferences.LaunchPoses.blueAudience;
                                     optimalHivePose = Preferences.HivePoses.blueAudience;
+                                    break;
                                 case BlueScoring:
                                     optimalLaunchPose = Preferences.LaunchPoses.blueAudience;
                                     optimalHivePose = Preferences.HivePoses.blueAudience;
+                                    break;
                             }
                         }
                     }

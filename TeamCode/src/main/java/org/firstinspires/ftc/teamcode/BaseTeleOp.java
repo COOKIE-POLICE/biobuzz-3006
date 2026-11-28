@@ -162,7 +162,9 @@ public class BaseTeleOp extends CommandOpMode {
 
     @Override
     public void run() {
+
         scheduleRobotCentricIfAnyJoystickIsMoved();
+        followerSubsystem.update();
     }
 
     public void scheduleRobotCentricIfAnyJoystickIsMoved() {
