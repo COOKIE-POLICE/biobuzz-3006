@@ -7,9 +7,7 @@ import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
-import org.firstinspires.ftc.teamcode.commands.GoToOptimalLaunchPoseCommand;
-import org.firstinspires.ftc.teamcode.commands.RotateLazySusanTowardsOptimalHivePose;
-import org.firstinspires.ftc.teamcode.commands.UpdateHiveDetectionSubsystemPipeline;
+import org.firstinspires.ftc.teamcode.commands.RotateLazySusanTowardsNearestHive;
 import org.firstinspires.ftc.teamcode.commands.blockersubsystem.AdmitCommand;
 import org.firstinspires.ftc.teamcode.commands.blockersubsystem.PreventCommand;
 import org.firstinspires.ftc.teamcode.commands.followersubsystem.RobotCentricCommand;
@@ -18,38 +16,15 @@ import org.firstinspires.ftc.teamcode.commands.intakesubsystem.IntakeStartComman
 import org.firstinspires.ftc.teamcode.commands.intakesubsystem.IntakeStopCommand;
 import org.firstinspires.ftc.teamcode.commands.launchersubsystem.LauncherStartCommand;
 import org.firstinspires.ftc.teamcode.commands.launchersubsystem.LauncherStopCommand;
+import org.firstinspires.ftc.teamcode.commands.launchersubsystem.TargetVelocityCalculationStrategy;
 import org.firstinspires.ftc.teamcode.commands.pidfgraphingsubsystem.GraphPIDFCommand;
 import org.firstinspires.ftc.teamcode.subsystem.BlockerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystem.FollowerSubsystem;
-import org.firstinspires.ftc.teamcode.subsystem.HiveDetectionSubsystem;
 import org.firstinspires.ftc.teamcode.subsystem.IndicatorSubsystem;
 import org.firstinspires.ftc.teamcode.subsystem.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystem.LauncherSubsystem;
 import org.firstinspires.ftc.teamcode.subsystem.LazySusanSubsystem;
-import org.firstinspires.ftc.teamcode.subsystem.PIDFGraphingSubsystem;
 
-
-// Limelight detects color and sends it into an array. Index 0 means its closest to being launched.
-// Two continuous axon mini mk1 servo + relative encoder for lazy susan.
-// One positional axon max mk1 servo for angling hood.
-// One 6000 RPM motor for flywheel.
-// Two DC motor for intake.
-
-// Blocker driven by positional gobilda servo. - DONE
-
-// Idea for auto pathing:
-// The field is split up into four quadrants.
-// Web camera is going to detect which hive is tipped already.
-// If robot is in south quadrant and hive is tipped there then we know the target hive is north.
-
-// This is going to be turned into an abstract class later on so we fill in what north or south hive is.
-
-// Limelight positioned on the intake.
-// Limelight has pipeline configured https://github.com/hivevisionftc/Hive-Vision/blob/main/docs/detector_tracks/limelight_3a_setup.md
-// The limelight is going to track the pollen and nectar coming in.
-// It prioritizes the one that looks most “south” to the camera.
-// There is a designated line in software. If the center of the element being tracked passes that line (The line is to make sure we don’t log a single element two times), its element (If it’s yellow it is pollen, if it’s red or blue it’s nectar) gets logged into a  deque (However, this also means that when the driver presses eject you have to track the reverse as well).
-// The launcher has two Interpolated Tree maps that map distance to the hives and the optimal launcher velocity, based on whether it’s a nectar or pollen  (Alternatively we get Mr. Lin to help us do physics to determine that).
 
 @TeleOp(name = "Base TeleOp")
 public class BaseTeleOp extends CommandOpMode {
@@ -57,9 +32,7 @@ public class BaseTeleOp extends CommandOpMode {
     private final Pose startingPose;
     protected Pose audience;
     protected Pose scoring;
-    protected HiveDetectionSubsystem hiveDetectionSubsystem;
     GamepadEx gamepad = new GamepadEx(gamepad1);
-    private PIDFGraphingSubsystem pidfGraphingSubsystem;
     private FollowerSubsystem followerSubsystem;
     private LauncherSubsystem launcherSubsystem;
     private IntakeSubsystem intakeSubsystem;
@@ -102,14 +75,10 @@ public class BaseTeleOp extends CommandOpMode {
 
     @Override
     public void preRun() {
-        gamepad.getGamepadButton(Preferences.goToOptimalScoringPoseButton)
-                .whenPressed(
-                        new GoToOptimalLaunchPoseCommand(followerSubsystem, hiveDetectionSubsystem)
-                );
 
         gamepad.getGamepadButton(Preferences.launchButton)
                 .toggleWhenPressed(
-                        new LauncherStartCommand(launcherSubsystem),
+                        new LauncherStartCommand(launcherSubsystem, TargetVelocityCalculationStrategy.Preferences),
                         new LauncherStopCommand(launcherSubsystem)
                 );
 
@@ -141,11 +110,8 @@ public class BaseTeleOp extends CommandOpMode {
         atLauncherSetPoint
                 .negate()
                 .whileActiveContinuous(new InstantCommand(() -> indicatorSubsystem.turnRed(), indicatorSubsystem));
-
-        lazySusanSubsystem.setDefaultCommand(new RotateLazySusanTowardsOptimalHivePose(lazySusanSubsystem, followerSubsystem, hiveDetectionSubsystem));
         followerSubsystem.setDefaultCommand(new RobotCentricCommand(followerSubsystem));
-        pidfGraphingSubsystem.setDefaultCommand(new GraphPIDFCommand(pidfGraphingSubsystem));
-        hiveDetectionSubsystem.setDefaultCommand(new UpdateHiveDetectionSubsystemPipeline(hiveDetectionSubsystem, followerSubsystem));
+        lazySusanSubsystem.setDefaultCommand(new RotateLazySusanTowardsNearestHive(lazySusanSubsystem, followerSubsystem));
     }
 
     @Override
@@ -154,10 +120,8 @@ public class BaseTeleOp extends CommandOpMode {
         launcherSubsystem = new LauncherSubsystem(hardwareMap);
         intakeSubsystem = new IntakeSubsystem(hardwareMap);
         blockerSubsystem = new BlockerSubsystem(hardwareMap);
-        pidfGraphingSubsystem = new PIDFGraphingSubsystem(telemetry);
         indicatorSubsystem = new IndicatorSubsystem(hardwareMap);
         lazySusanSubsystem = new LazySusanSubsystem(hardwareMap, followerSubsystem);
-        hiveDetectionSubsystem = new HiveDetectionSubsystem(hardwareMap, startingQuadrant);
     }
 
     @Override

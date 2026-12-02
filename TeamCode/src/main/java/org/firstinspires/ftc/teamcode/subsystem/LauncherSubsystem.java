@@ -6,10 +6,10 @@ import com.seattlesolvers.solverslib.util.InterpLUT;
 
 import org.firstinspires.ftc.teamcode.Preferences;
 import org.firstinspires.ftc.teamcode.TunedMotor;
+import org.firstinspires.ftc.teamcode.commands.launchersubsystem.TargetVelocityCalculationStrategy;
 
 public class LauncherSubsystem extends SubsystemBase {
     private final TunedMotor tunedMotor;
-    private final TargetVelocityCalculationStrategy targetVelocityCalculationStrategy = TargetVelocityCalculationStrategy.InterpolatedTable;
     private InterpLUT interpolatedTable;
 
     public LauncherSubsystem(HardwareMap hardwareMap) {
@@ -40,18 +40,8 @@ public class LauncherSubsystem extends SubsystemBase {
         interpolatedTable.add(300.0, 3000);
         interpolatedTable.createLUT();
     }
-
-    public void start() {
-        tunedMotor.update(1000);
-    }
-
-    public void stop() {
-        tunedMotor.update(0);
-    }
-
-    private enum TargetVelocityCalculationStrategy {
-        InterpolatedTable,
-        PhysicsEquation,
+    public void update(double targetTicks) {
+        tunedMotor.update(targetTicks);
     }
 
 }

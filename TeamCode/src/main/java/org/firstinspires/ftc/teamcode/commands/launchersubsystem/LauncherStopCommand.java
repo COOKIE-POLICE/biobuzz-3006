@@ -14,7 +14,7 @@ public class LauncherStopCommand extends CommandBase {
 
     @Override
     public void execute() {
-        launcherSubsystem.stop();
+        launcherSubsystem.update(0);
     }
 
     @Override

@@ -71,18 +71,21 @@ public class Preferences {
         public static double inactiveEnd = 0;
     }
 
-    public static class LauncherPIDF {
-        public static double p = 10;
-        public static double i = 10;
-        public static double d = 10;
-        public static double f = 0.0;
+    public static class Launcher {
+        public static double targetTicks;
+        public static class PIDF {
+            public static double p = 10;
+            public static double i = 10;
+            public static double d = 10;
+            public static double f = 0.0;
+        }
     }
 
     public static class DeviceNames {
-        public static final String RIGHT_FRONT_MOTOR = "Right Front Motor";
-        public static final String RIGHT_BACK_MOTOR = "Right Back Motor";
-        public static final String LEFT_REAR_MOTOR = "Left Back Motor";
-        public static final String LEFT_FRONT_MOTOR = "Left Front Motor";
+        public static final String RIGHT_FRONT_MOTOR = "Front Right";
+        public static final String RIGHT_BACK_MOTOR = "Back Right";
+        public static final String LEFT_REAR_MOTOR = "Back Left";
+        public static final String LEFT_FRONT_MOTOR = "Front Left";
         public static final String LEFT_LAZY_SUSAN = "Left Lazy Susan";
         public static final String OUTTAKE = "Outtake";
         public static final String PINPOINT = "Pinpoint";
