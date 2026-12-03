@@ -22,18 +22,16 @@ public class Constants {
                 new Foresight(foresightConfig)
         );
     }
-    public static MecanumConfig mecanumConfig = new MecanumConfig(
-            c -> {
-                c.frontLeftName.set(Preferences.DeviceNames.LEFT_FRONT_MOTOR);
-                c.backLeftName.set(Preferences.DeviceNames.LEFT_REAR_MOTOR);
-                c.frontRightName.set(Preferences.DeviceNames.RIGHT_FRONT_MOTOR);
-                c.backRightName.set(Preferences.DeviceNames.RIGHT_BACK_MOTOR);
-                c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-                c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-                c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
-                c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
-            }
-    );
+    public static MecanumConfig mecanumConfig = new MecanumConfig(c -> {
+        c.frontLeftName.set("Front Left");
+        c.frontRightName.set("Front Right");
+        c.backLeftName.set("Back Left");
+        c.backRightName.set("Back Right");
+        c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
+    });
     public static PinpointConfig pinpointConfig = new PinpointConfig(c -> {
     });
     public static ForesightConfig foresightConfig = new ForesightConfig(c -> {});

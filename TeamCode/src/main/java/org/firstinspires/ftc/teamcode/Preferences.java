@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-
 import com.pedropathing.math.Pose;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
@@ -71,6 +70,7 @@ public class Preferences {
         public static double inactiveEnd = 0;
     }
 
+
     public static class Launcher {
         public static double targetTicks;
         public static class PIDF {
@@ -81,31 +81,31 @@ public class Preferences {
         }
     }
 
+    public static class LazySusan {
+        public static double proportional = 3.5;
+        public static double integral = 0.0;
+        public static double derivative = 0.0;
+        public static double feedforward = 0.0;
+        // Desired turret angle, in radians.
+        public static double targetAngle = 0;
+    }
+
     public static class DeviceNames {
-        public static final String RIGHT_FRONT_MOTOR = "Front Right";
-        public static final String RIGHT_BACK_MOTOR = "Back Right";
-        public static final String LEFT_REAR_MOTOR = "Back Left";
-        public static final String LEFT_FRONT_MOTOR = "Front Left";
-        public static final String LEFT_LAZY_SUSAN = "Left Lazy Susan";
-        public static final String OUTTAKE = "Outtake";
+        public static final String FRONT_RIGHT_MOTOR = "Front Right"; // Control Hub 3
+        public static final String RIGHT_BACK_MOTOR = "Back Right"; // Control Hub 2
+        public static final String LEFT_REAR_MOTOR = "Back Left"; // Expansion Hub 2
+        public static final String LEFT_FRONT_MOTOR = "Front Left"; // Expansion Hub 3
+        public static final String LEFT_LAZY_SUSAN = "Left Lazy Susan"; // Servo Hub 4
+        public static final String LAUNCHER = "Launcher"; // Expansion Hub 1
         public static final String PINPOINT = "Pinpoint";
         public static final String LIMELIGHT = "Limelight";
         public static final String LEFT_INTAKE = "Left Intake";
         public static final String RIGHT_INTAKE = "Right Intake";
         public static final String BLOCKER = "Blocker";
         public static final String LEFT_INDICATOR = "Left Indicator";
-        public static final String RIGHT_LAZY_SUSAN = "Right Lazy Susan";
+        public static final String RIGHT_LAZY_SUSAN = "Right Lazy Susan"; // Servo Hub 2
 
-        public static final String LAZY_SUSAN_ENCODER = "Lazy Susan Encoder";
+        public static final String LAZY_SUSAN_ENCODER = "Lazy Susan Encoder"; // Expansion Hub 0
         public static final String RIGHT_INDICATOR = "Right Indicator";
-    }
-
-    // Why does lazy susan need feedforward?
-    // Well, IDk ngl
-    public static class LazySusanPIDF {
-        public static double p = 0.0;
-        public static double i = 0.0;
-        public static double d = 0.0;
-        public static double f = 0.0;
     }
 }

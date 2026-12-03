@@ -1,3 +1,4 @@
+
 package org.firstinspires.ftc.teamcode.commands.launchersubsystem;
 
 import com.seattlesolvers.solverslib.command.CommandBase;
@@ -5,6 +6,7 @@ import com.seattlesolvers.solverslib.command.CommandBase;
 import org.firstinspires.ftc.teamcode.subsystem.LauncherSubsystem;
 
 public class LauncherStopCommand extends CommandBase {
+
     private final LauncherSubsystem launcherSubsystem;
 
     public LauncherStopCommand(LauncherSubsystem launcherSubsystem) {
@@ -14,7 +16,7 @@ public class LauncherStopCommand extends CommandBase {
 
     @Override
     public void execute() {
-        launcherSubsystem.update(0);
+        launcherSubsystem.stop();
     }
 
     @Override

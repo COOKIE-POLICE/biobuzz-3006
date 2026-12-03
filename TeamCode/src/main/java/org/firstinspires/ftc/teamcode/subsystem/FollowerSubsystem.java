@@ -14,7 +14,6 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.teamcode.Preferences;
 import org.firstinspires.ftc.teamcode.Quadrant;
-import org.firstinspires.ftc.teamcode.Side;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 

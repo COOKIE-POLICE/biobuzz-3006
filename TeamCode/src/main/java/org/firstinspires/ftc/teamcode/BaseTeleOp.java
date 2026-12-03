@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -17,7 +19,6 @@ import org.firstinspires.ftc.teamcode.commands.intakesubsystem.IntakeStopCommand
 import org.firstinspires.ftc.teamcode.commands.launchersubsystem.LauncherStartCommand;
 import org.firstinspires.ftc.teamcode.commands.launchersubsystem.LauncherStopCommand;
 import org.firstinspires.ftc.teamcode.commands.launchersubsystem.TargetVelocityCalculationStrategy;
-import org.firstinspires.ftc.teamcode.commands.pidfgraphingsubsystem.GraphPIDFCommand;
 import org.firstinspires.ftc.teamcode.subsystem.BlockerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystem.FollowerSubsystem;
 import org.firstinspires.ftc.teamcode.subsystem.IndicatorSubsystem;
@@ -78,7 +79,7 @@ public class BaseTeleOp extends CommandOpMode {
 
         gamepad.getGamepadButton(Preferences.launchButton)
                 .toggleWhenPressed(
-                        new LauncherStartCommand(launcherSubsystem, TargetVelocityCalculationStrategy.Preferences),
+                        new LauncherStartCommand(launcherSubsystem, followerSubsystem, TargetVelocityCalculationStrategy.Preferences),
                         new LauncherStopCommand(launcherSubsystem)
                 );
 
@@ -105,11 +106,11 @@ public class BaseTeleOp extends CommandOpMode {
         Trigger atLauncherSetPoint = new Trigger(() -> launcherSubsystem.atSetPoint());
 
         atLauncherSetPoint
-                .whileActiveContinuous(new InstantCommand(() -> indicatorSubsystem.turnGreen(), indicatorSubsystem));
+                .whileActiveOnce(new InstantCommand(() -> indicatorSubsystem.turnGreen(), indicatorSubsystem));
 
         atLauncherSetPoint
                 .negate()
-                .whileActiveContinuous(new InstantCommand(() -> indicatorSubsystem.turnRed(), indicatorSubsystem));
+                .whileActiveOnce(new InstantCommand(() -> indicatorSubsystem.turnRed(), indicatorSubsystem));
         followerSubsystem.setDefaultCommand(new RobotCentricCommand(followerSubsystem));
         lazySusanSubsystem.setDefaultCommand(new RotateLazySusanTowardsNearestHive(lazySusanSubsystem, followerSubsystem));
     }
@@ -121,22 +122,32 @@ public class BaseTeleOp extends CommandOpMode {
         intakeSubsystem = new IntakeSubsystem(hardwareMap);
         blockerSubsystem = new BlockerSubsystem(hardwareMap);
         indicatorSubsystem = new IndicatorSubsystem(hardwareMap);
-        lazySusanSubsystem = new LazySusanSubsystem(hardwareMap, followerSubsystem);
+        lazySusanSubsystem = new LazySusanSubsystem(hardwareMap);
+        telemetry = new MultipleTelemetry(
+                telemetry,
+                FtcDashboard.getInstance().getTelemetry()
+        );
     }
 
     @Override
     public void run() {
-
+        super.run();
         scheduleRobotCentricIfAnyJoystickIsMoved();
         followerSubsystem.update();
     }
 
-    public void scheduleRobotCentricIfAnyJoystickIsMoved() {
+
+    private void scheduleRobotCentricIfAnyJoystickIsMoved() {
         double deadZone = 0.05;
-        boolean moved = Math.abs(gamepad1.left_stick_x) > deadZone || Math.abs(gamepad1.left_stick_y) > deadZone || Math.abs(gamepad1.right_stick_x) > deadZone || Math.abs(gamepad1.right_stick_y) > deadZone;
+
+        boolean moved =
+                Math.abs(gamepad1.left_stick_x) > deadZone ||
+                        Math.abs(gamepad1.left_stick_y) > deadZone ||
+                        Math.abs(gamepad1.right_stick_x) > deadZone ||
+                        Math.abs(gamepad1.right_stick_y) > deadZone;
+
         if (moved) {
-            RobotCentricCommand robotCentricCommand = new RobotCentricCommand(followerSubsystem);
-            robotCentricCommand.schedule(true);
+            new RobotCentricCommand(followerSubsystem).schedule(true);
         }
     }
 }
