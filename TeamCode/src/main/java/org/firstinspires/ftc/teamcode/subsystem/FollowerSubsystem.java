@@ -7,6 +7,7 @@ package org.firstinspires.ftc.teamcode.subsystem;
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.localization.Localizer;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
@@ -21,10 +22,13 @@ public class FollowerSubsystem extends SubsystemBase {
 
     public final Follower follower;
     private final GamepadEx gamepad;
-    private Quadrant startingQuadrant;
-    public FollowerSubsystem(HardwareMap hardwareMap, GamepadEx gamepad) {
+
+    private final Pose startingPose;
+    public FollowerSubsystem(HardwareMap hardwareMap, GamepadEx gamepad, Pose startingPose) {
         this.follower = Constants.create(hardwareMap);
         this.gamepad = gamepad;
+        this.startingPose = startingPose;
+        follower.setPose(startingPose);
     }
 
     public Pose getPose() {
@@ -44,60 +48,83 @@ public class FollowerSubsystem extends SubsystemBase {
     public void robotCentric() {
         ManualDrive.driveOrHold(
                 follower,
-                -gamepad.getLeftY(),
-                gamepad.getLeftX(),
-                gamepad.getRightX()
+                gamepad.getLeftY(),
+                -gamepad.getLeftX(),
+                -gamepad.getRightX()
         );
     }
 
     public void fieldCentric() {
         DrivePowers powers = ManualDrive.fieldCentric(
-                -gamepad.getLeftY(),
-                gamepad.getLeftX(),
-                gamepad.getRightX(),
+                gamepad.getLeftY(),
+                -gamepad.getLeftX(),
+                -gamepad.getRightX(),
                 follower.pose().heading()
         );
         ManualDrive.driveOrHold(follower, powers);
     }
 
+
+    public Pose getParkingPose() {
+        if (startingPose == Preferences.StartingPoses.blueAudience) {
+            return Preferences.ParkingPoses.blueAudience;
+        }
+        else if (startingPose == Preferences.StartingPoses.blueScoring) {
+            return Preferences.ParkingPoses.blueScoring;
+        }
+        else if (startingPose == Preferences.StartingPoses.redAudience) {
+            return Preferences.ParkingPoses.redAudience;
+        }
+        else if (startingPose == Preferences.StartingPoses.redScoring) {
+            return Preferences.ParkingPoses.redScoring;
+        }
+        return new Pose(0, 0);
+    }
+
     public Pose getAudienceHivePose() {
-        switch (startingQuadrant) {
-            case RedScoring:
-                return Preferences.HivePoses.redAudience;
-            case RedAudience:
-                return Preferences.HivePoses.redAudience;
-            case BlueAudience:
-                return Preferences.HivePoses.blueAudience;
-            case BlueScoring:
-                return Preferences.HivePoses.blueAudience;
+        if (startingPose == Preferences.StartingPoses.blueAudience) {
+            return Preferences.HivePoses.blueAudience;
+        }
+        else if (startingPose == Preferences.StartingPoses.blueScoring) {
+            return Preferences.HivePoses.blueAudience;
+        }
+        else if (startingPose == Preferences.StartingPoses.redAudience) {
+            return Preferences.HivePoses.redAudience;
+        }
+        else if (startingPose == Preferences.StartingPoses.redScoring) {
+            return Preferences.HivePoses.redAudience;
         }
         return new Pose(0, 0);
     }
 
     public Pose getScoringHivePose() {
-        switch (startingQuadrant) {
-            case BlueScoring:
-                return Preferences.HivePoses.blueScoring;
-            case BlueAudience:
-                return Preferences.HivePoses.blueScoring;
-            case RedScoring:
-                return Preferences.HivePoses.redScoring;
-            case RedAudience:
-                return Preferences.HivePoses.redScoring;
+        if (startingPose == Preferences.StartingPoses.blueAudience) {
+            return Preferences.HivePoses.blueScoring;
+        }
+        else if (startingPose == Preferences.StartingPoses.blueScoring) {
+            return Preferences.HivePoses.blueScoring;
+        }
+        else if (startingPose == Preferences.StartingPoses.redAudience) {
+            return Preferences.HivePoses.redScoring;
+        }
+        else if (startingPose == Preferences.StartingPoses.redScoring) {
+            return Preferences.HivePoses.redScoring;
         }
         return new Pose(0, 0);
     }
 
     public Pose getScoringLaunchPose() {
-        switch (startingQuadrant) {
-            case RedAudience:
-                return Preferences.LaunchPoses.redScoring;
-            case RedScoring:
-                return Preferences.LaunchPoses.redScoring;
-            case BlueScoring:
-                return Preferences.LaunchPoses.blueScoring;
-            case BlueAudience:
-                return Preferences.LaunchPoses.blueScoring;
+        if (startingPose == Preferences.StartingPoses.blueAudience) {
+            return Preferences.LaunchPoses.blueScoring;
+        }
+        else if (startingPose == Preferences.StartingPoses.blueScoring) {
+            return Preferences.LaunchPoses.blueScoring;
+        }
+        else if (startingPose == Preferences.StartingPoses.redAudience) {
+            return Preferences.LaunchPoses.redScoring;
+        }
+        else if (startingPose == Preferences.StartingPoses.redScoring) {
+            return Preferences.LaunchPoses.redScoring;
         }
         return new Pose(0, 0);
     }
@@ -109,15 +136,17 @@ public class FollowerSubsystem extends SubsystemBase {
     }
 
     public Pose getAudienceLaunchPose() {
-        switch (startingQuadrant) {
-            case BlueAudience:
-                return Preferences.LaunchPoses.blueAudience;
-            case BlueScoring:
-                return Preferences.LaunchPoses.blueAudience;
-            case RedScoring:
-                return Preferences.LaunchPoses.redAudience;
-            case RedAudience:
-                return Preferences.LaunchPoses.redAudience;
+        if (startingPose == Preferences.StartingPoses.blueAudience) {
+            return Preferences.LaunchPoses.blueAudience;
+        }
+        else if (startingPose == Preferences.StartingPoses.blueScoring) {
+            return Preferences.LaunchPoses.blueAudience;
+        }
+        else if (startingPose == Preferences.StartingPoses.redAudience) {
+            return Preferences.LaunchPoses.redAudience;
+        }
+        else if (startingPose == Preferences.StartingPoses.redScoring) {
+            return Preferences.LaunchPoses.redAudience;
         }
         return new Pose(0, 0);
     }
@@ -135,5 +164,8 @@ public class FollowerSubsystem extends SubsystemBase {
             hivePose = audienceHivePose;
         }
         return hivePose;
+    }
+    public Localizer localizer() {
+        return follower.localizer;
     }
 }

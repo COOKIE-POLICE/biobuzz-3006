@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
+import org.firstinspires.ftc.teamcode.Preferences;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -33,11 +35,7 @@ public class TestMotor extends OpMode {
 
     @Override
     public void init() {
-        telemetry = new MultipleTelemetry(
-                telemetry,
-                FtcDashboard.getInstance().getTelemetry()
-        );
-
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         for (Map.Entry<String, DcMotor> entry : hardwareMap.dcMotor.entrySet()) {
             String name = entry.getKey();
             DcMotorEx motor = hardwareMap.get(DcMotorEx.class, name);
@@ -120,6 +118,7 @@ public class TestMotor extends OpMode {
     }
 
     private void displayTelemetry() {
+        telemetry.addData("This should change", Preferences.launcherProportional);
         telemetry.addData(
                 "Active Motor",
                 "%s (%d/%d)",

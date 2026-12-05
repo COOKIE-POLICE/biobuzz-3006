@@ -70,7 +70,7 @@ public class LauncherStartCommand extends CommandBase {
                 break;
 
             case Preferences:
-                targetTicks = Preferences.Launcher.targetTicks;
+                targetTicks = Preferences.launcherTargetTicks;
                 break;
 
             default:

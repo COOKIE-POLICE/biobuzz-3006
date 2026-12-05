@@ -19,11 +19,11 @@ public class BlockerSubsystem extends SubsystemBase {
     }
 
     public void prevent() {
-        blocker.setPosition(1.0);
+        blocker.setPosition(0.0);
     }
 
     public void admit() {
-        blocker.setPosition(0.0);
+        blocker.setPosition(1.0);
     }
 
     public double getPosition() {

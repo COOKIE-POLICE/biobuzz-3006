@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.dfrobot.HuskyLens;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
@@ -10,8 +11,10 @@ import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.teamcode.commands.RotateLazySusanTowardsNearestHive;
+import org.firstinspires.ftc.teamcode.commands.RotateLazySusanTowardsPreferredAngle;
 import org.firstinspires.ftc.teamcode.commands.blockersubsystem.AdmitCommand;
 import org.firstinspires.ftc.teamcode.commands.blockersubsystem.PreventCommand;
+import org.firstinspires.ftc.teamcode.commands.followersubsystem.GoToPoseCommand;
 import org.firstinspires.ftc.teamcode.commands.followersubsystem.RobotCentricCommand;
 import org.firstinspires.ftc.teamcode.commands.intakesubsystem.IntakeEjectCommand;
 import org.firstinspires.ftc.teamcode.commands.intakesubsystem.IntakeStartCommand;
@@ -29,11 +32,9 @@ import org.firstinspires.ftc.teamcode.subsystem.LazySusanSubsystem;
 
 @TeleOp(name = "Base TeleOp")
 public class BaseTeleOp extends CommandOpMode {
-    private final Quadrant startingQuadrant;
-    private final Pose startingPose;
     protected Pose audience;
     protected Pose scoring;
-    GamepadEx gamepad = new GamepadEx(gamepad1);
+    GamepadEx gamepad;
     private FollowerSubsystem followerSubsystem;
     private LauncherSubsystem launcherSubsystem;
     private IntakeSubsystem intakeSubsystem;
@@ -41,41 +42,17 @@ public class BaseTeleOp extends CommandOpMode {
     private IndicatorSubsystem indicatorSubsystem;
     private LazySusanSubsystem lazySusanSubsystem;
 
-    public BaseTeleOp(Quadrant quadrant, Pose startingPose) {
-        this.startingQuadrant = quadrant;
-        this.startingPose = startingPose;
-    }
 
-    private Pose getAudienceSideHivePose() {
-        switch (startingQuadrant) {
-            case BlueAudience:
-                return Preferences.HivePoses.blueAudience;
-            case BlueScoring:
-                return Preferences.HivePoses.blueAudience;
-            case RedScoring:
-                return Preferences.HivePoses.redAudience;
-            case RedAudience:
-                return Preferences.HivePoses.redAudience;
-        }
-        return new Pose(0, 0, 0);
-    }
-
-    private Pose getScoringSideHivePose() {
-        switch (startingQuadrant) {
-            case BlueAudience:
-                return Preferences.HivePoses.blueScoring;
-            case BlueScoring:
-                return Preferences.HivePoses.blueScoring;
-            case RedScoring:
-                return Preferences.HivePoses.redScoring;
-            case RedAudience:
-                return Preferences.HivePoses.redScoring;
-        }
-        return new Pose(0, 0, 0);
+    public BaseTeleOp() {
     }
 
     @Override
     public void preRun() {
+        gamepad.getGamepadButton(Preferences.goToLaunchAudiencePoseButton)
+                .whenPressed(new GoToPoseCommand(followerSubsystem, followerSubsystem.getAudienceLaunchPose()));
+
+        gamepad.getGamepadButton(Preferences.goToLaunchScoringPoseButton)
+                .whenPressed(new GoToPoseCommand(followerSubsystem, followerSubsystem.getScoringLaunchPose()));
 
         gamepad.getGamepadButton(Preferences.launchButton)
                 .toggleWhenPressed(
@@ -111,22 +88,22 @@ public class BaseTeleOp extends CommandOpMode {
         atLauncherSetPoint
                 .negate()
                 .whileActiveOnce(new InstantCommand(() -> indicatorSubsystem.turnRed(), indicatorSubsystem));
-        followerSubsystem.setDefaultCommand(new RobotCentricCommand(followerSubsystem));
-        lazySusanSubsystem.setDefaultCommand(new RotateLazySusanTowardsNearestHive(lazySusanSubsystem, followerSubsystem));
+        followerSubsystem.setDefaultCommand(
+                new RobotCentricCommand(followerSubsystem)
+        );
+        lazySusanSubsystem.setDefaultCommand(new RotateLazySusanTowardsPreferredAngle(lazySusanSubsystem));
     }
 
     @Override
     public void initialize() {
-        followerSubsystem = new FollowerSubsystem(hardwareMap, gamepad);
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        gamepad = new GamepadEx(gamepad1);
+        followerSubsystem = new FollowerSubsystem(hardwareMap, gamepad, Preferences.StartingPoses.blueAudience);
         launcherSubsystem = new LauncherSubsystem(hardwareMap);
         intakeSubsystem = new IntakeSubsystem(hardwareMap);
-        blockerSubsystem = new BlockerSubsystem(hardwareMap);
         indicatorSubsystem = new IndicatorSubsystem(hardwareMap);
         lazySusanSubsystem = new LazySusanSubsystem(hardwareMap);
-        telemetry = new MultipleTelemetry(
-                telemetry,
-                FtcDashboard.getInstance().getTelemetry()
-        );
+        blockerSubsystem = new BlockerSubsystem(hardwareMap);
     }
 
     @Override
@@ -134,8 +111,15 @@ public class BaseTeleOp extends CommandOpMode {
         super.run();
         scheduleRobotCentricIfAnyJoystickIsMoved();
         followerSubsystem.update();
-    }
+        telemetry.addData("Launcher Error", launcherSubsystem.getError());
+        telemetry.addData("Lazy Susan Error", lazySusanSubsystem.getError());
+        telemetry.addData("Zero Line", 0);
 
+        telemetry.addData("X", followerSubsystem.getPose().x());
+        telemetry.addData("Y", followerSubsystem.getPose().y());
+        telemetry.addData("Nearest Hive Pose", followerSubsystem.getNearestHivePose());
+        telemetry.update();
+    }
 
     private void scheduleRobotCentricIfAnyJoystickIsMoved() {
         double deadZone = 0.05;

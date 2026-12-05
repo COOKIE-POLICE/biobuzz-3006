@@ -1,6 +1,7 @@
 
 package org.firstinspires.ftc.teamcode.subsystem;
 
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
@@ -18,8 +19,9 @@ public class LauncherSubsystem extends SubsystemBase {
         tunedMotor = new TunedMotor(
                 hardwareMap,
                 Preferences.DeviceNames.LAUNCHER,
-                0, 0, 0, 0
+                Preferences.launcherProportional, Preferences.launcherIntegral, Preferences.launcherDerivative, Preferences.launcherFeedforward
         );
+        tunedMotor.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 
     @Override

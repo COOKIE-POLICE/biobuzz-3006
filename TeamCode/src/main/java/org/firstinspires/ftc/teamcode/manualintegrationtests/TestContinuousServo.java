@@ -1,8 +1,7 @@
 
 package org.firstinspires.ftc.teamcode.manualintegrationtests;
 
-import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -30,10 +29,6 @@ public class TestContinuousServo extends OpMode {
 
     @Override
     public void init() {
-        telemetry = new MultipleTelemetry(
-                telemetry,
-                FtcDashboard.getInstance().getTelemetry()
-        );
 
         for (Map.Entry<String, CRServo> entry : hardwareMap.crservo.entrySet()) {
             servoNames.add(entry.getKey());

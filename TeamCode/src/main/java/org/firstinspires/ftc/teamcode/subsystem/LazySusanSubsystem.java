@@ -7,13 +7,14 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.Range;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
+import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 import org.firstinspires.ftc.teamcode.Preferences;
 
 public class LazySusanSubsystem extends SubsystemBase {
 
-    private static final double ZERO_OFFSET = Math.toRadians(90.0);
+    private static final double ZERO_OFFSET = Math.toRadians(0.0);
 
     private static final double TICKS_PER_REV = 8192.0;
     private static final double SERVO_REVS_PER_OUTPUT_REV = 3.0;
@@ -66,6 +67,7 @@ public class LazySusanSubsystem extends SubsystemBase {
                 Preferences.LazySusan.derivative,
                 Preferences.LazySusan.feedforward
         );
+        lazySusanEncoder.stopAndResetEncoder();
 
         previousP = Preferences.LazySusan.proportional;
         previousI = Preferences.LazySusan.integral;
@@ -147,8 +149,8 @@ public class LazySusanSubsystem extends SubsystemBase {
     }
 
     public void setPower(double power) {
-        leftLazySusan.setPower(power);
-        rightLazySusan.setPower(power);
+        leftLazySusan.setPower(-power);
+        rightLazySusan.setPower(-power);
     }
 
     public void stop() {
