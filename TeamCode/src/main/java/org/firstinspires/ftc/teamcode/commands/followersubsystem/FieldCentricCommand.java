@@ -12,6 +12,10 @@ public class FieldCentricCommand extends CommandBase {
         this.followerSubsystem = followerSubsystem;
         addRequirements(followerSubsystem);
     }
+    @Override
+    public void end(boolean interrupted) {
+        followerSubsystem.stop();
+    }
 
     @Override
     public void execute() {

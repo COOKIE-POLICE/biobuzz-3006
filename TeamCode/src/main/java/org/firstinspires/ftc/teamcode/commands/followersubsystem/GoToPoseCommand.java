@@ -9,6 +9,7 @@ import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import org.firstinspires.ftc.teamcode.subsystem.FollowerSubsystem;
 
 public class GoToPoseCommand extends FollowPathCommand {
+    private final FollowerSubsystem followerSubsystem;
 
     public GoToPoseCommand(FollowerSubsystem followerSubsystem, Pose pose) {
         super(
@@ -19,5 +20,11 @@ public class GoToPoseCommand extends FollowPathCommand {
                 0.5
         );
         addRequirements(followerSubsystem);
+        this.followerSubsystem = followerSubsystem;
+    }
+    @Override
+    public void end(boolean interrupted) {
+        followerSubsystem.stop();
+
     }
 }

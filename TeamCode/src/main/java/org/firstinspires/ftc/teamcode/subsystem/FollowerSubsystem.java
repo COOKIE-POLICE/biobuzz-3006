@@ -1,8 +1,5 @@
+
 package org.firstinspires.ftc.teamcode.subsystem;
-
-
-// This follower subsystem was created cuz if so I can take advantage of command requirements.
-// This way in TeleOp I can interrupt auto pathing with joystick and vice versa.
 
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
@@ -14,21 +11,50 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
 import org.firstinspires.ftc.teamcode.Preferences;
-import org.firstinspires.ftc.teamcode.Quadrant;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-
 
 public class FollowerSubsystem extends SubsystemBase {
 
     public final Follower follower;
     private final GamepadEx gamepad;
-
     private final Pose startingPose;
-    public FollowerSubsystem(HardwareMap hardwareMap, GamepadEx gamepad, Pose startingPose) {
+
+    public FollowerSubsystem(
+            HardwareMap hardwareMap,
+            GamepadEx gamepad,
+            Pose startingPose
+    ) {
+        if (hardwareMap == null) {
+            throw new IllegalArgumentException("HardwareMap cannot be null");
+        }
+
+        if (gamepad == null) {
+            throw new IllegalArgumentException("Gamepad cannot be null");
+        }
+
+        validateStartingPose(startingPose);
+
         this.follower = Constants.create(hardwareMap);
         this.gamepad = gamepad;
         this.startingPose = startingPose;
+
         follower.setPose(startingPose);
+    }
+
+    private void validateStartingPose(Pose pose) {
+        if (pose == null) {
+            throw new IllegalArgumentException("Starting pose cannot be null");
+        }
+
+        if (pose != Preferences.StartingPoses.blueAudience
+                && pose != Preferences.StartingPoses.blueScoring
+                && pose != Preferences.StartingPoses.redAudience
+                && pose != Preferences.StartingPoses.redScoring) {
+
+            throw new IllegalArgumentException(
+                    "Invalid starting pose: " + pose
+            );
+        }
     }
 
     public Pose getPose() {
@@ -36,9 +62,14 @@ public class FollowerSubsystem extends SubsystemBase {
     }
 
     public double getDistance(Pose from, Pose to) {
-        double difference_y = to.y() - from.y();
-        double difference_x = to.x() - from.x();
-        return Math.hypot(difference_x, difference_y);
+        if (from == null || to == null) {
+            throw new IllegalArgumentException("Poses cannot be null");
+        }
+
+        double differenceY = to.y() - from.y();
+        double differenceX = to.x() - from.x();
+
+        return Math.hypot(differenceX, differenceY);
     }
 
     public void update() {
@@ -54,6 +85,10 @@ public class FollowerSubsystem extends SubsystemBase {
         );
     }
 
+    public void stop() {
+        follower.stop();
+    }
+
     public void fieldCentric() {
         DrivePowers powers = ManualDrive.fieldCentric(
                 gamepad.getLeftY(),
@@ -61,74 +96,69 @@ public class FollowerSubsystem extends SubsystemBase {
                 -gamepad.getRightX(),
                 follower.pose().heading()
         );
+
         ManualDrive.driveOrHold(follower, powers);
     }
 
+    public boolean isManualMode() {
+        return follower.manual();
+    }
 
     public Pose getParkingPose() {
         if (startingPose == Preferences.StartingPoses.blueAudience) {
             return Preferences.ParkingPoses.blueAudience;
-        }
-        else if (startingPose == Preferences.StartingPoses.blueScoring) {
+        } else if (startingPose == Preferences.StartingPoses.blueScoring) {
             return Preferences.ParkingPoses.blueScoring;
-        }
-        else if (startingPose == Preferences.StartingPoses.redAudience) {
+        } else if (startingPose == Preferences.StartingPoses.redAudience) {
             return Preferences.ParkingPoses.redAudience;
-        }
-        else if (startingPose == Preferences.StartingPoses.redScoring) {
+        } else if (startingPose == Preferences.StartingPoses.redScoring) {
             return Preferences.ParkingPoses.redScoring;
         }
-        return new Pose(0, 0);
+
+        throw new IllegalStateException("Unsupported starting pose in getParkingPose()");
     }
 
     public Pose getAudienceHivePose() {
-        if (startingPose == Preferences.StartingPoses.blueAudience) {
+        if (startingPose == Preferences.StartingPoses.blueAudience
+                || startingPose == Preferences.StartingPoses.blueScoring) {
             return Preferences.HivePoses.blueAudience;
-        }
-        else if (startingPose == Preferences.StartingPoses.blueScoring) {
-            return Preferences.HivePoses.blueAudience;
-        }
-        else if (startingPose == Preferences.StartingPoses.redAudience) {
+        } else if (startingPose == Preferences.StartingPoses.redAudience
+                || startingPose == Preferences.StartingPoses.redScoring) {
             return Preferences.HivePoses.redAudience;
         }
-        else if (startingPose == Preferences.StartingPoses.redScoring) {
-            return Preferences.HivePoses.redAudience;
-        }
-        return new Pose(0, 0);
+
+        throw new IllegalStateException("Unsupported starting pose in getAudienceHivePose()");
     }
 
     public Pose getScoringHivePose() {
-        if (startingPose == Preferences.StartingPoses.blueAudience) {
+        if (startingPose == Preferences.StartingPoses.blueAudience
+                || startingPose == Preferences.StartingPoses.blueScoring) {
             return Preferences.HivePoses.blueScoring;
-        }
-        else if (startingPose == Preferences.StartingPoses.blueScoring) {
-            return Preferences.HivePoses.blueScoring;
-        }
-        else if (startingPose == Preferences.StartingPoses.redAudience) {
+        } else if (startingPose == Preferences.StartingPoses.redAudience
+                || startingPose == Preferences.StartingPoses.redScoring) {
             return Preferences.HivePoses.redScoring;
         }
-        else if (startingPose == Preferences.StartingPoses.redScoring) {
-            return Preferences.HivePoses.redScoring;
-        }
-        return new Pose(0, 0);
+
+        throw new IllegalStateException("Unsupported starting pose in getScoringHivePose()");
     }
 
     public Pose getScoringLaunchPose() {
-        if (startingPose == Preferences.StartingPoses.blueAudience) {
+        if (startingPose == Preferences.StartingPoses.blueAudience
+                || startingPose == Preferences.StartingPoses.blueScoring) {
             return Preferences.LaunchPoses.blueScoring;
-        }
-        else if (startingPose == Preferences.StartingPoses.blueScoring) {
-            return Preferences.LaunchPoses.blueScoring;
-        }
-        else if (startingPose == Preferences.StartingPoses.redAudience) {
+        } else if (startingPose == Preferences.StartingPoses.redAudience
+                || startingPose == Preferences.StartingPoses.redScoring) {
             return Preferences.LaunchPoses.redScoring;
         }
-        else if (startingPose == Preferences.StartingPoses.redScoring) {
-            return Preferences.LaunchPoses.redScoring;
-        }
-        return new Pose(0, 0);
+
+        throw new IllegalStateException("Unsupported starting pose in getScoringLaunchPose()");
     }
+
     public double angleTo(Pose pose) {
+        if (pose == null) {
+            throw new IllegalArgumentException("Target pose cannot be null");
+        }
+
         return Math.atan2(
                 pose.y() - getPose().y(),
                 pose.x() - getPose().x()
@@ -136,35 +166,52 @@ public class FollowerSubsystem extends SubsystemBase {
     }
 
     public Pose getAudienceLaunchPose() {
-        if (startingPose == Preferences.StartingPoses.blueAudience) {
+        if (startingPose == Preferences.StartingPoses.blueAudience
+                || startingPose == Preferences.StartingPoses.blueScoring) {
             return Preferences.LaunchPoses.blueAudience;
-        }
-        else if (startingPose == Preferences.StartingPoses.blueScoring) {
-            return Preferences.LaunchPoses.blueAudience;
-        }
-        else if (startingPose == Preferences.StartingPoses.redAudience) {
+        } else if (startingPose == Preferences.StartingPoses.redAudience
+                || startingPose == Preferences.StartingPoses.redScoring) {
             return Preferences.LaunchPoses.redAudience;
         }
-        else if (startingPose == Preferences.StartingPoses.redScoring) {
-            return Preferences.LaunchPoses.redAudience;
-        }
-        return new Pose(0, 0);
+
+        throw new IllegalStateException("Unsupported starting pose in getAudienceLaunchPose()");
     }
+
     public Pose getNearestHivePose() {
         Pose currentPose = getPose();
+
         Pose scoringHivePose = getScoringHivePose();
         Pose audienceHivePose = getAudienceHivePose();
-        double distanceToScoringLaunchPose = getDistance(scoringHivePose, currentPose);
-        double distanceToAudienceLaunchPose = getDistance(audienceHivePose, currentPose);
-        Pose hivePose;
-        if (distanceToScoringLaunchPose < distanceToAudienceLaunchPose) {
-            hivePose = scoringHivePose;
+
+        double distanceToScoringHive =
+                getDistance(scoringHivePose, currentPose);
+
+        double distanceToAudienceHive =
+                getDistance(audienceHivePose, currentPose);
+
+        if (distanceToScoringHive < distanceToAudienceHive) {
+            return scoringHivePose;
         }
-        else {
-            hivePose = audienceHivePose;
-        }
-        return hivePose;
+
+        return audienceHivePose;
     }
+
+    public Pose getLaunchPose() {
+        Pose currentPose = getPose();
+
+        double distanceToScoringLaunch =
+                getDistance(getScoringLaunchPose(), currentPose);
+
+        double distanceToAudienceLaunch =
+                getDistance(getAudienceLaunchPose(), currentPose);
+
+        if (distanceToScoringLaunch < distanceToAudienceLaunch) {
+            return getScoringLaunchPose();
+        }
+
+        return getAudienceLaunchPose();
+    }
+
     public Localizer localizer() {
         return follower.localizer;
     }

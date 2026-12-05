@@ -3,14 +3,14 @@ package org.firstinspires.ftc.teamcode;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.math.Pose;
-import com.qualcomm.hardware.dfrobot.HuskyLens;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.seattlesolvers.solverslib.command.CommandBase;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 
-import org.firstinspires.ftc.teamcode.commands.RotateLazySusanTowardsNearestHive;
 import org.firstinspires.ftc.teamcode.commands.RotateLazySusanTowardsPreferredAngle;
 import org.firstinspires.ftc.teamcode.commands.blockersubsystem.AdmitCommand;
 import org.firstinspires.ftc.teamcode.commands.blockersubsystem.PreventCommand;
@@ -29,11 +29,18 @@ import org.firstinspires.ftc.teamcode.subsystem.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystem.LauncherSubsystem;
 import org.firstinspires.ftc.teamcode.subsystem.LazySusanSubsystem;
 
+import java.util.function.Function;
+import java.util.function.Supplier;
 
+
+@Disabled
 @TeleOp(name = "Base TeleOp")
 public class BaseTeleOp extends CommandOpMode {
-    protected Pose audience;
-    protected Pose scoring;
+
+    protected Pose startingPose;
+    protected Pose launchAudiencePose;
+    protected Pose launchScoringPose;
+    protected Function<FollowerSubsystem, CommandBase> driveCommandFactory;
     GamepadEx gamepad;
     private FollowerSubsystem followerSubsystem;
     private LauncherSubsystem launcherSubsystem;
@@ -41,9 +48,34 @@ public class BaseTeleOp extends CommandOpMode {
     private BlockerSubsystem blockerSubsystem;
     private IndicatorSubsystem indicatorSubsystem;
     private LazySusanSubsystem lazySusanSubsystem;
+    private Trigger joystickMovementTrigger;
+    private static final double JOYSTICK_DEADZONE = 0.1;
 
 
-    public BaseTeleOp() {
+
+
+    public BaseTeleOp(
+            Pose startingPose,
+            Pose launchAudiencePose,
+            Pose launchScoringPose,
+            Function<FollowerSubsystem, CommandBase> driveCommandFactory
+    ) {
+        this.startingPose = startingPose;
+        this.launchAudiencePose = launchAudiencePose;
+        this.launchScoringPose = launchScoringPose;
+        this.driveCommandFactory = driveCommandFactory;
+    }
+
+    @Override
+    public void initialize() {
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        gamepad = new GamepadEx(gamepad1);
+        followerSubsystem = new FollowerSubsystem(hardwareMap, gamepad, startingPose);
+        launcherSubsystem = new LauncherSubsystem(hardwareMap);
+        intakeSubsystem = new IntakeSubsystem(hardwareMap);
+        indicatorSubsystem = new IndicatorSubsystem(hardwareMap);
+        lazySusanSubsystem = new LazySusanSubsystem(hardwareMap);
+        blockerSubsystem = new BlockerSubsystem(hardwareMap);
     }
 
     @Override
@@ -88,28 +120,23 @@ public class BaseTeleOp extends CommandOpMode {
         atLauncherSetPoint
                 .negate()
                 .whileActiveOnce(new InstantCommand(() -> indicatorSubsystem.turnRed(), indicatorSubsystem));
-        followerSubsystem.setDefaultCommand(
-                new RobotCentricCommand(followerSubsystem)
-        );
         lazySusanSubsystem.setDefaultCommand(new RotateLazySusanTowardsPreferredAngle(lazySusanSubsystem));
-    }
 
-    @Override
-    public void initialize() {
-        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-        gamepad = new GamepadEx(gamepad1);
-        followerSubsystem = new FollowerSubsystem(hardwareMap, gamepad, Preferences.StartingPoses.blueAudience);
-        launcherSubsystem = new LauncherSubsystem(hardwareMap);
-        intakeSubsystem = new IntakeSubsystem(hardwareMap);
-        indicatorSubsystem = new IndicatorSubsystem(hardwareMap);
-        lazySusanSubsystem = new LazySusanSubsystem(hardwareMap);
-        blockerSubsystem = new BlockerSubsystem(hardwareMap);
+        joystickMovementTrigger = new Trigger(this::isJoystickMoving);
+        joystickMovementTrigger.whileActiveContinuous(
+                new InstantCommand(() -> {
+                    if (!followerSubsystem.isManualMode()) {
+                        followerSubsystem.stop();
+                        schedule(driveCommandFactory.apply(followerSubsystem));
+                    }
+                })
+        );
+
     }
 
     @Override
     public void run() {
         super.run();
-        scheduleRobotCentricIfAnyJoystickIsMoved();
         followerSubsystem.update();
         telemetry.addData("Launcher Error", launcherSubsystem.getError());
         telemetry.addData("Lazy Susan Error", lazySusanSubsystem.getError());
@@ -121,17 +148,9 @@ public class BaseTeleOp extends CommandOpMode {
         telemetry.update();
     }
 
-    private void scheduleRobotCentricIfAnyJoystickIsMoved() {
-        double deadZone = 0.05;
-
-        boolean moved =
-                Math.abs(gamepad1.left_stick_x) > deadZone ||
-                        Math.abs(gamepad1.left_stick_y) > deadZone ||
-                        Math.abs(gamepad1.right_stick_x) > deadZone ||
-                        Math.abs(gamepad1.right_stick_y) > deadZone;
-
-        if (moved) {
-            new RobotCentricCommand(followerSubsystem).schedule(true);
-        }
+    private boolean isJoystickMoving() {
+        return Math.abs(gamepad.getLeftY()) > JOYSTICK_DEADZONE
+                || Math.abs(gamepad.getLeftX()) > JOYSTICK_DEADZONE
+                || Math.abs(gamepad.getRightX()) > JOYSTICK_DEADZONE;
     }
 }

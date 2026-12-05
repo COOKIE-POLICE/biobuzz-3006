@@ -13,7 +13,7 @@ public class Preferences {
 
     // Goes to right in front of the hive, where the optimal shooting position is.
     public static GamepadKeys.Button launchButton = GamepadKeys.Button.RIGHT_BUMPER;
-    public static GamepadKeys.Button blockButton = GamepadKeys.Button.A;
+    public static GamepadKeys.Button blockButton = GamepadKeys.Button.LEFT_BUMPER;
     public static GamepadKeys.Trigger intakeTrigger = GamepadKeys.Trigger.RIGHT_TRIGGER;
     public static GamepadKeys.Trigger ejectTrigger = GamepadKeys.Trigger.LEFT_TRIGGER;
 
@@ -29,40 +29,35 @@ public class Preferences {
     }
 
     public static class LaunchPoses {
-        public static Pose redAudience = new Pose(56.0, 8.0, Math.toRadians(270));
-        public static Pose redScoring = new Pose(56.0, 8.0, Math.toRadians(270));
-        public static Pose blueAudience = new Pose(56.0, 8.0, Math.toRadians(270));
+        public static Pose redAudience = new Pose(57.75, 14.5, Math.toRadians(90));
+        public static Pose redScoring = new Pose(57.75, 127, Math.toRadians(270));
+        public static Pose blueAudience = new Pose(84.0, 14.5, Math.toRadians(90));
 
-        public static Pose blueScoring = new Pose(56.0, 8.0, Math.toRadians(270));
+        public static Pose blueScoring = new Pose(84.0, 127, Math.toRadians(270));
     }
 
 
 
     public static class ParkingPoses {
-        public static Pose blueAudience = new Pose(100.81, 34.7, Math.toRadians(90));
+        public static Pose blueAudience = new Pose(131.5, 23.5, Math.toRadians(90));
 
-        public static Pose blueScoring = new Pose(130.57600849256897, 45.65265392781316, Math.toRadians(90));
+        public static Pose blueScoring = new Pose(131.5, 46, Math.toRadians(270));
 
-        public static Pose redAudience = new Pose(9.805307855626337, 95.97377919320594, Math.toRadians(90));
+        public static Pose redAudience = new Pose(10, 95.5, Math.toRadians(90));
 
-        public static Pose redScoring = new Pose(9.805307855626337, 118.95626326963905, Math.toRadians(90));
+        public static Pose redScoring = new Pose(10, 118, Math.toRadians(270));
 
     }
 
     public static class StartingPoses {
-        public static Pose redAudience = new Pose(53, 8, Math.toRadians(270));
+        public static Pose redAudience = new Pose(53, 8, Math.toRadians(90));
 
 
-        public static Pose redScoring = new Pose(64.5, 133.5, Math.toRadians(90));
+        public static Pose redScoring = new Pose(64.5, 133.5, Math.toRadians(270));
 
-        public static Pose blueAudience = new Pose(77, 8, Math.toRadians(270));
+        public static Pose blueAudience = new Pose(77, 8, Math.toRadians(90));
 
-        public static Pose blueScoring = new Pose(88.5, 133.5, Math.toRadians(90));
-    }
-
-    public static class Areas {
-        public static Area audienceAreas = new Area(0, 0, 144, 72);
-        public static Area scoringAreas = new Area(0, 72, 144, 72);
+        public static Pose blueScoring = new Pose(88.5, 133.5, Math.toRadians(270));
     }
 
     public static class AprilTagIdentifiers {

@@ -1,26 +1,18 @@
-package org.firstinspires.ftc.teamcode.auto;
+package org.firstinspires.ftc.teamcode.auto.pedroparking;
 
 import com.pedropathing.math.Pose;
-import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
-import com.seattlesolvers.solverslib.command.RunCommand;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
-import com.seattlesolvers.solverslib.pedroCommand.HoldPointCommand;
-import com.pedropathing.paths.Path;
-import org.firstinspires.ftc.teamcode.Preferences;
+
 import org.firstinspires.ftc.teamcode.commands.followersubsystem.GoToPoseCommand;
 import org.firstinspires.ftc.teamcode.subsystem.FollowerSubsystem;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
 
-import static com.pedropathing.api.Paths.line;
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-@Autonomous(name = "Base Parking Auto", group = "Parking")
-public class BaseParkingAuto extends CommandOpMode {
+@Disabled
+@Autonomous(name = "Pedro Parking Base Auto", group = "Pedro Parking")
+public class PedroParkingBaseAuto extends CommandOpMode {
     private FollowerSubsystem followerSubsystem;
     private GamepadEx gamepad;
 
@@ -28,14 +20,15 @@ public class BaseParkingAuto extends CommandOpMode {
     /*
     You can assume this is the starting pose:
     public static Pose blueAudience = new Pose(77, 8, Math.toRadians(270));
-     */
+    */
 
-    public BaseParkingAuto(Pose startingPose) {
+    public PedroParkingBaseAuto(Pose startingPose) {
         this.startingPose = startingPose;
     }
     @Override
     public void preRun() {
         schedule(
+                new GoToPoseCommand(followerSubsystem, followerSubsystem.getLaunchPose()),
                 new GoToPoseCommand(followerSubsystem, followerSubsystem.getParkingPose())
         );
 

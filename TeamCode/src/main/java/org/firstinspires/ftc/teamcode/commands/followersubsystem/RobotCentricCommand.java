@@ -14,6 +14,11 @@ public class RobotCentricCommand extends CommandBase {
     }
 
     @Override
+    public void end(boolean interrupted) {
+        followerSubsystem.stop();
+    }
+
+    @Override
     public void execute() {
         followerSubsystem.robotCentric();
     }
